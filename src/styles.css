@@ -1,0 +1,233 @@
+@import "tailwindcss";
+
+@theme {
+  --font-display: "Fraunces", "Iowan Old Style", Palatino, "Palatino Linotype", serif;
+  --font-sans: "Outfit", "Segoe UI", "PingFang SC", "Hiragino Sans", "Noto Sans JP", "Noto Sans KR", "Noto Naskh Arabic", system-ui, sans-serif;
+  --color-bg: #101311;
+  --color-elev: #181c19;
+  --color-ink: #f4f1ea;
+  --color-muted: #a3aaa3;
+  --color-subtle: #737b74;
+  --color-line: #2a312c;
+  --color-accent: #d7e0cf;
+  --color-accent-ink: #141816;
+  --color-clay: #c4a484;
+  --color-good: #8fa884;
+  --color-bad: #c47b6a;
+  --radius-xs: 4px;
+  --radius-sm: 8px;
+  --radius-md: 12px;
+  --radius-lg: 20px;
+  --radius-xl: 28px;
+}
+
+@layer base {
+  button:not(:disabled),
+  [role="button"]:not(:disabled) {
+    cursor: pointer;
+  }
+  html,
+  body {
+    height: 100%;
+    background: #0c0e0d;
+    color: var(--color-ink);
+  }
+  body {
+    font-family: var(--font-sans);
+    font-size: 16px;
+    line-height: 1.45;
+  }
+  button,
+  input {
+    font: inherit;
+    color: inherit;
+  }
+}
+
+.shell {
+  --color-bg: #101311;
+  --color-elev: #181c19;
+  --color-ink: #f4f1ea;
+  --color-muted: #a3aaa3;
+  --color-line: #2a312c;
+  --color-accent: #d7e0cf;
+  --color-accent-ink: #141816;
+}
+
+.shell.day {
+  --color-bg: #e7e1d6;
+  --color-elev: #f4f1ea;
+  --color-ink: #1a1e1b;
+  --color-muted: #5c655e;
+  --color-line: #d5d0c6;
+  --color-accent: #1f3a2e;
+  --color-accent-ink: #f4f1ea;
+}
+
+.shell {
+  width: min(480px, 100%);
+  margin-inline: auto;
+  display: flex;
+  height: 100dvh;
+  max-width: 480px;
+  flex-direction: column;
+  background: var(--color-bg);
+  color: var(--color-ink);
+  position: relative;
+  overflow: hidden;
+}
+
+.hero-stage {
+  position: relative;
+  width: 100%;
+  height: 42dvh;
+  min-height: 220px;
+  touch-action: none;
+  background:
+    radial-gradient(ellipse 46% 38% at 50% 58%, color-mix(in oklab, var(--color-clay) 42%, transparent), transparent 72%),
+    radial-gradient(ellipse 70% 28% at 50% 78%, color-mix(in oklab, #243028 70%, transparent), transparent 70%);
+}
+
+.hero-stage canvas {
+  width: 100% !important;
+  height: 100% !important;
+  display: block;
+}
+
+.num {
+  font-variant-numeric: tabular-nums;
+}
+
+.panel {
+  background: var(--color-elev);
+  border: 1px solid var(--color-line);
+  border-radius: var(--radius-xl);
+  padding: 16px;
+}
+
+.btn {
+  height: 44px;
+  border-radius: var(--radius-md);
+  padding: 0 14px;
+  background: transparent;
+  border: 1px solid var(--color-line);
+  transition: transform 150ms cubic-bezier(0.22, 1, 0.36, 1), opacity 150ms;
+}
+
+.btn:active {
+  transform: scale(0.98);
+}
+
+.btn.primary {
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  border-color: transparent;
+}
+
+.btn:disabled {
+  opacity: 0.45;
+  cursor: default;
+}
+
+.nav-btn {
+  flex: 1;
+  min-height: 52px;
+  border: 0;
+  background: transparent;
+  color: var(--color-muted);
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  gap: 2px;
+  font-size: 11px;
+  letter-spacing: 0.01em;
+}
+
+.nav-btn[data-on="true"] {
+  color: var(--color-ink);
+}
+
+.scroll {
+  overflow: auto;
+  padding: 12px 16px 20px;
+  flex: 1;
+}
+
+.float-coin {
+  position: absolute;
+  left: 50%;
+  top: 28%;
+  translate: -50% 0;
+  font-family: var(--font-display);
+  font-size: 28px;
+  pointer-events: none;
+  animation: rise 700ms cubic-bezier(0.22, 1, 0.36, 1) forwards;
+}
+
+@keyframes rise {
+  from {
+    opacity: 1;
+    transform: translateY(8px) scale(0.96);
+  }
+  to {
+    opacity: 0;
+    transform: translateY(-48px) scale(1);
+  }
+}
+
+.rain {
+  pointer-events: none;
+  position: absolute;
+  inset: 0;
+  background-image: linear-gradient(to bottom, transparent, color-mix(in oklab, var(--color-ink) 18%, transparent));
+  background-size: 2px 14px;
+  opacity: 0.15;
+  animation: drift 900ms linear infinite;
+}
+
+@keyframes drift {
+  from {
+    background-position: 0 0;
+  }
+  to {
+    background-position: 8px 14px;
+  }
+}
+
+.iso {
+  position: relative;
+  height: 420px;
+  margin-top: 12px;
+}
+
+.plot {
+  position: absolute;
+  width: 68px;
+  height: 40px;
+  margin-left: -34px;
+  margin-top: -20px;
+  border: 1px solid var(--color-line);
+  background: color-mix(in oklab, var(--color-elev) 80%, var(--color-clay));
+  transform: rotateX(0);
+  clip-path: polygon(50% 0, 100% 50%, 50% 100%, 0 50%);
+}
+
+.block {
+  position: absolute;
+  left: 10px;
+  width: 48px;
+  border-radius: 4px 4px 0 0;
+  background: var(--color-accent);
+  color: var(--color-accent-ink);
+  font-size: 9px;
+  text-align: center;
+  overflow: hidden;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  .float-coin,
+  .rain {
+    animation: none;
+  }
+}
