@@ -1,0 +1,255 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>CatTapper</title>
+<script src="https://telegram.org/js/telegram-web-app.js"></script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Inter:wght@400;600;700;800&display=swap" rel="stylesheet">
+<style>
+:root {
+  --bg: #0f0f1a;
+  --card: #1a1a2e;
+  --accent: #ffd700;
+  --accent2: #00d4ff;
+  --text: #ffffff;
+}
+* { margin: 0; padding: 0; box-sizing: border-box; -webkit-tap-highlight-color: transparent; }
+body {
+  font-family: 'Inter', -apple-system, sans-serif;
+  background: radial-gradient(ellipse at top, #1a1a3e 0%, var(--bg) 70%);
+  color: var(--text);
+  min-height: 100vh;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  overflow: hidden;
+  user-select: none;
+}
+.top-bar {
+  width: 100%;
+  padding: 16px 20px 8px;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  font-size: 13px;
+  opacity: 0.8;
+}
+.balance-wrap {
+  text-align: center;
+  margin: 10px 0 20px;
+}
+.balance {
+  font-size: 48px;
+  font-weight: 800;
+  letter-spacing: -1.5px;
+  background: linear-gradient(90deg, #fff, var(--accent));
+  -webkit-background-clip: text;
+  -webkit-text-fill-color: transparent;
+}
+.balance small {
+  font-size: 18px;
+  font-weight: 600;
+  opacity: 0.9;
+}
+.cat-wrap {
+  position: relative;
+  width: 300px;
+  height: 300px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+.cat {
+  width: 260px;
+  height: 260px;
+  background: radial-gradient(circle at 35% 30%, #ffffff 0%, #f0f0f0 45%, #d0d0d0 100%);
+  border-radius: 50%;
+  box-shadow: 0 25px 50px rgba(0,0,0,0.5), 0 0 0 8px rgba(255,215,0,0.15);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  font-size: 130px;
+  cursor: pointer;
+  transition: transform 0.07s cubic-bezier(0.2, 0.8, 0.2, 1);
+  position: relative;
+  z-index: 2;
+}
+.cat:active { transform: scale(0.9); }
+.glow {
+  position: absolute;
+  width: 280px;
+  height: 280px;
+  border-radius: 50%;
+  background: radial-gradient(circle, rgba(255,215,0,0.25) 0%, transparent 70%);
+  animation: pulse 2s ease-in-out infinite;
+  z-index: 1;
+}
+@keyframes pulse {
+  0%, 100% { transform: scale(1); opacity: 0.6; }
+  50% { transform: scale(1.08); opacity: 1; }
+}
+.tap-effect {
+  position: absolute;
+  font-size: 32px;
+  font-weight: 800;
+  color: var(--accent);
+  pointer-events: none;
+  animation: floatUp 0.9s ease-out forwards;
+  z-index: 20;
+  text-shadow: 0 4px 12px rgba(0,0,0,0.6);
+}
+@keyframes floatUp {
+  0% { opacity: 1; transform: translateY(0) scale(1); }
+  100% { opacity: 0; transform: translateY(-140px) scale(1.4); }
+}
+.energy-container {
+  width: 85%;
+  max-width: 380px;
+  margin: 24px 0 12px;
+}
+.energy-label {
+  display: flex;
+  justify-content: space-between;
+  font-size: 13px;
+  margin-bottom: 6px;
+  opacity: 0.75;
+}
+.energy-bar {
+  height: 10px;
+  background: rgba(255,255,255,0.08);
+  border-radius: 5px;
+  overflow: hidden;
+}
+.energy-fill {
+  height: 100%;
+  background: linear-gradient(90deg, var(--accent2), #7b2ff7);
+  width: 100%;
+  transition: width 0.25s ease;
+  box-shadow: 0 0 12px rgba(0,212,255,0.5);
+}
+.bottom-stats {
+  display: flex;
+  gap: 40px;
+  margin: 10px 0 40px;
+  font-size: 14px;
+}
+.stat strong { color: var(--accent); }
+</style>
+</head>
+<body>
+<div class="top-bar">
+  <div id="userName">Player</div>
+  <div id="userId">ID: ...</div>
+</div>
+<div class="balance-wrap">
+  <div class="balance" id="balance">0 <small>CAT</small></div>
+</div>
+<div class="cat-wrap">
+  <div class="glow"></div>
+  <div class="cat" id="cat">🐱</div>
+</div>
+<div class="energy-container">
+  <div class="energy-label">
+    <span>Energy</span>
+    <span id="energyText">1000 / 1000</span>
+  </div>
+  <div class="energy-bar"><div class="energy-fill" id="energyFill"></div></div>
+</div>
+<div class="bottom-stats">
+  <div class="stat">Per tap: <strong id="perTap">1</strong></div>
+  <div class="stat">Level: <strong id="level">1</strong></div>
+</div>
+<script>
+const tg = window.Telegram?.WebApp;
+if (tg) {
+  tg.ready();
+  tg.expand();
+  tg.setHeaderColor('#0f0f1a');
+  tg.setBackgroundColor('#0f0f1a');
+}
+
+const user = tg?.initDataUnsafe?.user || { id: 'demo_' + Math.random().toString(36).slice(2, 9), first_name: 'Demo' };
+const userId = String(user.id);
+
+document.getElementById('userName').textContent = user.first_name || 'Player';
+document.getElementById('userId').textContent = 'ID: ' + userId.slice(0, 8);
+
+let state = {
+  balance: 0,
+  energy: 1000,
+  maxEnergy: 1000,
+  perTap: 1,
+  level: 1,
+  totalTaps: 0
+};
+
+const $ = id => document.getElementById(id);
+
+function load() {
+  const key = 'cattapper_v2_' + userId;
+  const raw = localStorage.getItem(key);
+  if (raw) {
+    try { Object.assign(state, JSON.parse(raw)); } catch(e) {}
+  }
+  render();
+}
+
+function save() {
+  const key = 'cattapper_v2_' + userId;
+  localStorage.setItem(key, JSON.stringify({ ...state, savedAt: Date.now() }));
+}
+
+function render() {
+  $('balance').innerHTML = Math.floor(state.balance).toLocaleString() + ' <small>CAT</small>';
+  $('energyText').textContent = Math.floor(state.energy) + ' / ' + state.maxEnergy;
+  $('energyFill').style.width = (state.energy / state.maxEnergy * 100) + '%';
+  $('perTap').textContent = state.perTap;
+  $('level').textContent = state.level;
+}
+
+function doTap(clientX, clientY) {
+  if (state.energy < 1) return;
+  state.energy -= 1;
+  state.balance += state.perTap;
+  state.totalTaps += 1;
+
+  if (state.totalTaps % 100 === 0) state.level = Math.floor(state.totalTaps / 100) + 1;
+
+  render();
+  save();
+
+  const rect = $('cat').getBoundingClientRect();
+  const x = clientX - rect.left;
+  const y = clientY - rect.top;
+
+  const el = document.createElement('div');
+  el.className = 'tap-effect';
+  el.textContent = '+' + state.perTap;
+  el.style.left = x + 'px';
+  el.style.top = y + 'px';
+  $('cat').appendChild(el);
+  setTimeout(() => el.remove(), 900);
+
+  if (navigator.vibrate) navigator.vibrate(12);
+}
+
+$('cat').addEventListener('pointerdown', e => {
+  e.preventDefault();
+  doTap(e.clientX, e.clientY);
+});
+
+setInterval(() => {
+  if (state.energy < state.maxEnergy) {
+    state.energy = Math.min(state.maxEnergy, state.energy + 1.5);
+    render();
+    save();
+  }
+}, 2000);
+
+load();
+console.log('CatTapper Pro ready | User:', userId);
+</script>
+</body>
+</html>
